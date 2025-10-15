@@ -169,8 +169,8 @@ function buildInputs() {
 }
 
 const badStarts = /(^|[.!?]\s+)(the|it|a|an|he|she|his|her|this|these|those|they|then|there|i|my)\b/gi;
-const passiveWords = /\b(?:was|were|is|are|has|had|have|be|been|being)\b/gi;
-const stopWords = /\b(?:really|very|just|so|that|quite|things|stuff|got|get|maybe|kind|sort|nice|good|bad|said|went|came|make|made|feel|felt|see|saw|think|thought|look|looked|big|small|lot|many|more|some|like)\b/gi;
+const passiveWords = /\b(?:was|were|is|are|has|had|have|be|been|being|wasn't|weren't|isn't|aren't|hasn't|hadn't|didn't|doesn't|haven't)\b/gi;
+const stopWords = /\b(?:really|very|just|so|that|quite|things|stuff|got|get|getting|gotten|can|could|should|would|maybe|kind|sort|nice|good|bad|said|went|came|make|made|feel|felt|see|saw|think|thought|look|looked|big|small|lot|many|more|some|like)\b/gi;
 const basicWords = /\b(?:walk|run|go|do|say|see|come|make|take|get|want|use|give|need)\b/gi;
 
 function highlightText(text) {
