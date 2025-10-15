@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Story Burger</title>
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #050b1a;
+    color: #eaeaea;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+  .container {
+    width: 90%;
+    max-width: 900px;
+    padding: 30px;
+  }
+  h1 {
+    text-align: center;
+    color: #ffb347;
+    font-size: 2em;
+  }
+  select, textarea, button {
+    font-size: 1em;
+  }
+  select, textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #2c3e50;
+    background: #0e162c;
+    color: #f1f1f1;
+    margin-bottom: 10px;
+  }
+  select#pitchSelect {
+    background: #24355a !important;
+    border: 1px solid #ffb347 !important;
+    color: #ffebc2 !important;
+  }
+  button {
+    background: linear-gradient(90deg, #ffb347, #ffcc33);
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.1); }
+  #output {
+    background: #0b1226;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 100px;
+    margin-top: 15px;
+  }
+  .highlight-blue { color: #4ea1ff; }
+  .highlight-red { color: #ff6b6b; }
+  .highlight-yellow { color: #ffd93d; }
+  .highlight-green { color: #00ff99; }
+  .key-box {
+    background: #0e162c;
+    border-radius: 12px;
+    margin-top: 20px;
+    padding: 16px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  }
+  .key-box h3 { color: #ffb347; margin-top: 0; }
+  .key-item { margin-bottom: 10px; }
+  .key-color { font-weight: bold; padding: 2px 8px; border-radius: 6px; }
+  .blue { background: #4ea1ff33; color: #4ea1ff; }
+  .red { background: #ff6b6b33; color: #ff6b6b; }
+  .yellow { background: #ffd93d33; color: #ffd93d; }
+  .green { background: #00ff9933; color: #00ff99; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>The Story Burger</h1>
+
+    <label for="pitchSelect">🎯 Narrative Pitch:</label>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <select id="pitchSelect" style="flex:1;"></select>
+      <button id="newPitchBtn">🔀 New Pitch</button>
+    </div>
+
+    <div id="inputs"></div>
+
+    <div id="counter">Word Count: 0</div>
+    <h3>Output with Highlights:</h3>
+    <div id="output"></div>
+
+    <div class="key-box">
+      <h3>Highlight Key</h3>
+      <div class="key-item"><span class="key-color blue">Blue</span> – Weak or banned sentence starts (e.g. The, It, He, She). Only highlighted when these words start a sentence.</div>
+      <div class="key-item"><span class="key-color red">Red</span> – Passive or linking verbs (e.g. was, were, is, had). Replace with stronger action verbs.</div>
+      <div class="key-item"><span class="key-color yellow">Yellow</span> – Stop words (e.g. really, very, just). Remove or replace with precise description.</div>
+      <div class="key-item"><span class="key-color green">Green</span> – Basic verbs (e.g. go, do, make, get). Upgrade vocabulary.</div>
+    </div>
+
+    <button id="copyBtn">Copy Text</button>
+  </div>
+
+<script>
+const pitches = [
+  'A firefighter trapped in a burning house must find a way out before the ceiling collapses.',
+  'A teacher discovers a mysterious note left on their desk after class.',
+  'A commuter’s train suddenly stops between tunnels, and all the lights go out.',
+  'A jeweller drops a priceless gem on the floor moments before a customer walks in.',
+  'A lifeguard spots a shadow moving beneath the waves during closing time.',
+  'A journalist receives a message from a source who disappeared years ago.',
+  'A zookeeper finds an empty cage where the tiger should be.',
+  'A diver surfaces to find the boat gone and fog rolling in from all sides.',
+  'A scientist receives a signal from space that spells out their own name.',
+  'A hotel guest wakes up in a room that isn’t theirs—but their belongings are there.',
+  'A storm chaser realises the tornado forming ahead is moving straight toward their vehicle.',
+  'A baker opens the oven to find a loaf shaped exactly like a human face.',
+  'A lighthouse keeper sees lights flickering on a ship that sank decades ago.',
+  'A nurse finishes her night shift to find the hospital completely empty.',
+  'A hiker discovers footprints beside their tent that weren’t there before.',
+  'A mechanic hears knocking inside a sealed engine and something answers back.',
+  'A teacher receives an essay written by a student who doesn’t exist.',
+  'A park ranger finds all the birds in the forest perched silently in the same direction.',
+  'A child finds an old photograph where one person’s face has been scratched out—except now, it’s their own.',
+  'A miner discovers a tunnel wall made entirely of glass showing people moving inside.',
+  'A security guard reviews CCTV footage to see themselves doing something they never did.',
+  'A painter notices that the subjects in their portraits have started to change expressions overnight.',
+  'A pilot wakes to find their plane flying itself through a storm.',
+  'A fisherman reels in an empty hook—with a note attached that reads “Pull again.”',
+  'A paramedic arrives at a crash site only to find the ambulance already there.',
+  'A librarian discovers the books whispering names as they pass.',
+  'An archaeologist uncovers a mirror buried in ancient ruins that shows tomorrow’s sunrise.',
+  'A shop owner unlocks their store to find a child waiting who says, “You promised you’d come back.”',
+  'A train conductor spots a figure walking along the tracks in the middle of the night.',
+  'A musician plays a melody they don’t remember writing—and something knocks back in rhythm.'
+];
+
+const sentenceTypes = ['ACTION','DESCRIPTION','THINKING','FEELING','ATMOSPHERE','DIALOGUE','STORY'];
+const examples = {
+  ACTION: 'Lifting his torch higher, Marcus stepped slowly into the narrow hallway, each creak beneath his boots sounding like a warning that he didn’t dare ignore.',
+  DESCRIPTION: 'Dust motes drifted through the air as light spilled over cracked tiles and faded wallpaper.',
+  THINKING: 'Were the voices he heard last night real or just echoes of a tired mind?',
+  FEELING: 'A slow unease wound its way through his chest.',
+  ATMOSPHERE: 'With a silence that seemed to breathe between the walls, the air felt charged.',
+  DIALOGUE: '“Don’t turn around,” someone said softly.',
+  STORY: 'Locals still talked about the fire that swept through the street years ago.'
+};
+
+function buildInputs() {
+  const inputsDiv = document.getElementById('inputs');
+  inputsDiv.innerHTML = '';
+  sentenceTypes.forEach(type => {
+    const section = document.createElement('div');
+    const label = document.createElement('label');
+    label.textContent = type;
+    const textarea = document.createElement('textarea');
+    textarea.id = type.toLowerCase() + 'Input';
+    textarea.placeholder = examples[type];
+    textarea.value = examples[type];
+    textarea.addEventListener('input', update);
+    section.appendChild(label);
+    section.appendChild(textarea);
+    inputsDiv.appendChild(section);
+  });
+  update();
+}
+
+const badStarts = /(^|[.!?]\s+)(the|it|a|an|he|she|his|her|this|these|those|they|then|there|i|my)\b/gi;
+const passiveWords = /\b(?:was|were|is|are|has|had|have|be|been|being)\b/gi;
+const stopWords = /\b(?:really|very|just|so|that|quite|things|stuff|got|get|maybe|kind|sort|nice|good|bad|said|went|came|make|made|feel|felt|see|saw|think|thought|look|looked|big|small|lot|many|more|some|like)\b/gi;
+const basicWords = /\b(?:walk|run|go|do|say|see|come|make|take|get|want|use|give|need)\b/gi;
+
+function highlightText(text) {
+  return text
+    .replace(badStarts, (m,boundary,start) => `${boundary}<span class='highlight-blue'>${start}</span>`)
+    .replace(passiveWords, '<span class="highlight-red">$&</span>')
+    .replace(stopWords, '<span class="highlight-yellow">$&</span>')
+    .replace(basicWords, '<span class="highlight-green">$&</span>');
+}
+
+function update() {
+  let allText = '';
+  sentenceTypes.forEach(type => {
+    const element = document.getElementById(type.toLowerCase() + 'Input');
+    if (element) allText += element.value + ' ';
+  });
+  const words = allText.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('counter').textContent = `Word Count: ${words}`;
+  document.getElementById('output').innerHTML = highlightText(allText.trim());
+}
+
+function copyText() {
+  const text = sentenceTypes.map(t => document.getElementById(t.toLowerCase() + 'Input').value).join(' ');
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    alert('Paragraph copied! (If blocked, use Ctrl+C)');
+  } catch (err) {
+    alert('Copy not supported in this environment. Please use Ctrl+C manually.');
+  }
+}
+
+function newPitch() {
+  const randomPitch = pitches[Math.floor(Math.random() * pitches.length)];
+  document.getElementById('pitchSelect').value = randomPitch;
+  buildInputs();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const pitchSelect = document.getElementById('pitchSelect');
+  if (!pitchSelect) return;
+  pitchSelect.innerHTML = pitches.map(p => `<option value="${p}">${p}</option>`).join('');
+  pitchSelect.value = pitches[Math.floor(Math.random() * pitches.length)];
+  buildInputs();
+  const newPitchBtn = document.getElementById('newPitchBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  if (newPitchBtn) newPitchBtn.addEventListener('click', newPitch);
+  if (copyBtn) copyBtn.addEventListener('click', copyText);
+});
+</script>
+</body>
+</html>
